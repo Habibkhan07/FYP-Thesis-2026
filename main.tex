@@ -1,0 +1,84 @@
+\documentclass[12pt, a4paper]{report}
+
+% --- ESSENTIAL PACKAGES ---
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx} 
+\usepackage[top=1in, bottom=1in, right=1in, left=1in]{geometry} % TEMPORARY: Revert left=1in to left=1.5in before final printing! 
+\usepackage{setspace} 
+\doublespacing 
+
+% --- GCU FORMATTING ADJUSTMENTS ---
+\usepackage{mathptmx} % Times New Roman font (Standard for GCU)
+\usepackage{titlesec} % For customizing chapter headings
+
+% Fix chapter headings starting too low and center them
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\centering}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-50pt}{40pt} % -50pt removes the default huge top margin
+
+\usepackage[hidelinks]{hyperref} 
+
+\begin{document}
+
+% ==========================================
+%            PRELIMINARY PAGES
+% ==========================================
+\pagenumbering{roman} 
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    \Huge \textbf{Your FYP Title Here}\\
+    \vspace{1.5cm}
+    \Large Group Member 1 (Roll Number)\\
+    \Large Group Member 2 (Roll Number)\\
+    \Large Group Member 3 (Roll Number)\\
+    \vspace{2cm}
+    \large Supervised by: \textbf{Supervisor's Name}\\
+    \vspace{1.5cm}
+    \large Submitted in partial fulfillment of the requirements for the degree of\\
+    BS Computer Science\\
+    \vspace{1.5cm}
+    \large Department of Computer Science\\
+    Government College University Lahore\\
+    \vfill
+    \Large \textbf{2026}
+\end{titlepage}
+
+% --- ABSTRACT ---
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract} 
+Write your 150-250 word project summary here. State the problem, your proposed software solution, the technologies used, and the final outcome of the project.
+
+% --- TABLE OF CONTENTS & LISTS ---
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+% ==========================================
+%            MAIN CORE CHAPTERS
+% ==========================================
+\pagenumbering{arabic} 
+
+% This pulls in the text from your separate chapter files!
+\include{chapters/01_introduction}
+\include{chapters/02_requirements}
+\include{chapters/03_design}
+\include{chapters/04_implementation}
+\include{chapters/05_conclusion}
+
+% ==========================================
+%               REFERENCES
+% ==========================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\bibitem{example1}
+Author Name, \textit{Title of the Book or Paper}, Publisher or Journal, Year.
+
+\end{thebibliography}
+
+\end{document}
