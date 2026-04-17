@@ -1,11 +1,505 @@
 \chapter{Requirement Specification}
+
+% ==========================================
+%        FUNCTIONAL REQUIREMENTS
+% ==========================================
 \section{Functional Requirements}
-Detail exactly what the system should do (e.g., user authentication, data processing).
+
+\subsection{User Management \& Roles}
+\begin{itemize}
+    \item The system will use a phone-number based login for all users..
+    \item When a user enters their number, the system will send a One-Time Password (OTP) via SMS.
+    \item The OTP will expire after 30 seconds. Users can request a new code if the timer runs out.
+    \item If the user already has an account, they will be logged in and sent to the Home Screen after the OTP is verified.
+    \item If it's a new user, the system will ask for their ``Full Name'' to create an account before moving to the Home Screen.
+    \item Customers can apply to become technicians by submitting their CNIC number, profile photo, CNIC photos, specific skills, and their labor rate.
+    \item All technician applications must be manually approved by an admin.
+    \item Once approved, the technician must set their working hours, base location, and how far they want to travel (travel radius).
+    \item Technicians who have not been approved will not show up in search results.
+    \item The app will allow users to switch between ``Customer'' and ``Technician'' modes within the same account.
+\end{itemize}
+
+\subsection{Catalog \& Pricing}
+\begin{itemize}
+    \item The service catalog will be organized into main categories (e.g., Plumbing) and specific tasks (e.g., Tap Repair).
+    \item Main services will include a standard inspection fee and an estimated time for the first visit.
+    \item The system will support fixed prices for standard tasks, skipping the quote process for those specific jobs.
+    \item For jobs that aren't fixed-price, technicians can set their own labor rates within a range set by the admin.
+    \item The catalog will include a ``Temporary Patch'' option with a price cap, or technicians can add it as a custom line item.
+\end{itemize}
+
+\subsection{Matchmaking \& Discovery}
+\begin{itemize}
+    \item The app will have a search bar that uses keyword similarity to help user finds services and sub services based on their query.
+    \item The home screen will show active promotions, service categories, and popular fixed-price jobs in a single feed.
+    \item The system will only show technicians who are within range of the customer's location based on the technician's set travel radius.
+    \item Technicians will be ranked using a rating formula to balance their star ratings with the number of jobs they have completed.
+\end{itemize}
+
+\subsection{Scheduling \& Calendar}
+\begin{itemize}
+    \item The system will calculate technician time slots by checking the technician's existing bookings and personal time off against their weekly schedule.
+    \item Booking time block will be sized automatically based on the duration of selected service or sub service.
+    \item The system will add extra time between consecutive booking for the technician to travel between locations.
+\end{itemize}
+
+\subsection{Job Execution \& Rescheduling}
+\begin{itemize}
+    \item The system uses a two-phase booking process: first for the initial inspection and then for the actual repair.
+    \item After the inspection, the technician will use an in-app tool to list the required sub-services, which the customer must approve before work starts.
+    \item Technicians can change a fixed-price job back to a diagnostic status if the job turns out to be more complex than expected.
+    \item If a job takes too long, technicians can offer a ``temporary patch'' for a small fee and then propose a reschedule follow up visit for the full job.
+    \item When a follow-up is proposed, the time slot will be marked as ``Pending'' on the technician's calendar until the customer accepts it.
+    \item Follow-up bookings will store the original booking ID as a ``Parent ID'' so the job history remains linked.
+\end{itemize}
+
+\subsection{Financial Ledger \& Wallet}
+\begin{itemize}
+    \item The system will keep a record of all transactions (deposits, fees, and promotions) in a wallet ledger that prevents duplicate entries.
+    \item The platform commission will be deducted from the technician's virtual wallet after a job is finished, while the customer pays the technician in cash.
+    \item Technician must maintain a minimum wallet balance to prevent his account from locking and continue receiving new job requests.
+    \item If a customer uses a platform discount, the system will add the discounted fee to the technician's wallet to cover the difference.
+    \item Technicians can request to withdraw their wallet balance, which will be held pending until an admin manually send the balance and approve it.
+\end{itemize}
+
+\subsection{Rating \& Reviews}
+\begin{itemize}
+    \item Customers can only leave a review if the booking was actually completed (not cancelled).
+    \item New ratings will automatically update the technician's overall average in the database.
+    \item If a job is closed as a ``Temporary Patch,'' the rating prompt will be skipped until the final repair is finished.
+\end{itemize}
+
+\subsection{Payment Gateway Integration}
+\begin{itemize}
+    \item The system will use webhook to verify payment status, to ensure that the transactions are recorded even if the app is closed or the user lose connection.
+    \item The system will use a unique transaction id as an idempotent key for all incoming payment notifications to prevent duplicate wallet updates
+\end{itemize}
+
+\subsection{Support \& Dispute System}
+\begin{itemize}
+    \item The system will use a chat bot for common user queries and initial issue reporting.
+    \item The chatbot will use NLP to provide information on platform fees, booking rules, and the two-phase payment structure
+    \item The assistant will have access to the user booking history and the phase 2 quote to provide relevant support.
+    \item Users can submit photos and text descriptions through the chat interface to initiate a dispute.
+    \item The system will automatically generate a dispute ticket on the information processed by the chat bot.
+\end{itemize}
+
+\subsection{Dispute Resolution \& Refunds}
+\begin{itemize}
+    \item The system will track the refund requests.
+    \item Admin can update the refund status from pending to transferred (once he sends the external wallet payments for the disputed amount) .
+    \item In the case of refund, the system will deduct the disputed amount from the technician 's wallet.
+    \item The system will restrict a technician from accepting new jobs if his wallet balance falls below the minimum threshold.
+\end{itemize}
+
+\subsection{Notification Engine}
+\begin{itemize}
+    \item The system will support deep-linking in push notifications to route users to specific screens, such as Quote Approval or Dispute Status.
+    \item Real-time alerts will be sent for:
+    \begin{itemize}
+        \item Low wallet balance (technicians).
+        \item Changes in dispute ticket status.
+        \item New reschedule requests and their outcomes.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Admin Dashboard}
+\begin{itemize}
+    \item The portal will allow administrators to review, approve or reject technician registration documents.
+    \item The dashboard will include tools to manage promotions, including usage limit and expiration date.
+    \item The dashboard will let administrators handle all active disputes and technician withdrawal requests in one view.
+\end{itemize}
+
+\subsection{Address and Mapping Services}
+\begin{itemize}
+    \item The system will integrate a Geocoding service to convert text addresses to latitude and longitude.
+    \item The booking checkout process will feature a map where users can manually select their location for service delivery.
+\end{itemize}
+
+\subsection{Real-Time Technician Tracking}
+\begin{itemize}
+    \item The technician flutter app will send live coordinates to our backend during the transit phase.
+    \item The system will use cache to broadcast the coordinates to the customer app.
+    \item The customer app will show the technician's movements on an interactive map using the Google Map SDK
+\end{itemize}
+
+% ==========================================
+%      NON-FUNCTIONAL REQUIREMENTS
+% ==========================================
 \section{Non-Functional Requirements}
-Detail system performance, security, reliability, and scalability requirements.
+
+\subsection{Security \& Privacy}
+\begin{itemize}
+    \item The system will use Token-based authentication to manage user sessions, ensuring that sessions expire after a period of inactivity.
+    \item We will use role based access on all api endpoints so that users can only access data relevant to their current role.
+    \item All incoming webhooks must be verified before updating the user's wallet.
+\end{itemize}
+
+\subsection{Performance \& Responsiveness}
+\begin{itemize}
+    \item The search and matchmaking results should be returned in less than 800ms under normal load.
+    \item The WebSocket server should broadcast GPS updates every 3 seconds with a maximum latency of 500ms.
+    \item The AI chatbot should find and display the user's history and booking context in less than 1.5 seconds.
+    \item The map interface should maintain a smooth frame rate (60 FPS) while animating the technician's location.
+\end{itemize}
+
+\subsection{Reliability \& Availability}
+\begin{itemize}
+    \item The core platform services (matching, scheduling, and catalog) will aim for 99.9\% availability.
+    \item All payment and wallet operations must be idempotent to prevent duplicate charges or deposits during network retries.
+    \item The wallet system will use locking in the database to ensure that balance updates happen sequentially and accurately.
+\end{itemize}
+
+\subsection{Scalability}
+\begin{itemize}
+    \item The backend will be stateless to support horizontal scaling as the number of users grows.
+    \item The WebSocket/telemetry servers should be able to handle at least 1000 simultaneous connections without a performance drop.
+\end{itemize}
+
+\subsection{Maintainability \& Extensibility}
+\begin{itemize}
+    \item The service catalog will be managed via the admin dashboard, allowing admins to add or edit categories and promotions without requiring a new app store release.
+    \item The system will maintain an audit log of all admin actions (approvals, dispute overrides, and withdrawals).
+    \item The GPS tracking service will be decoupled from the main database to ensure high-frequency updates don't slow down the booking system.
+\end{itemize}
+
+\subsection{Usability \& Accessibility}
+\begin{itemize}
+    \item Switching between the Customer and Technician interface should take less than 1 second and should not require a re-login.
+\end{itemize}
+
+% ==========================================
+%            USE CASE MODELS
+% ==========================================
 \section{Use Case Models}
-% \begin{figure}[h]
-%     \centering
-%     \includegraphics[width=0.8\textwidth]{use_case_diagram.png}
-%     \caption{System Use Case Diagram}
-% \end{figure}
+
+% --- 1. User Onboarding & Account Management ---
+\subsection{User Onboarding \& Account Management}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{usecases/user_onboarding}
+    \caption{Use Case Diagram: User Onboarding \& Account Management}
+    \label{fig:uc_onboarding}
+\end{figure}
+
+\subsubsection*{Use Case UC01: Authentication \& Role Toggling}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} User
+    \item \textbf{Description:} The process for a user to login into the customer view, system verification, create a base profile, switch to technician view.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item The application is installed on the user's device.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The user is authenticated and viewing the correct dashboard based on their toggle.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The User enters their mobile number for Login/Sign-up.
+        \item The System sends a One-Time Password (OTP) with an expiry of 30 seconds.
+        \item The User inputs the OTP to verify their identity.
+        \item Extension: If the User does not exist in the database, the System asks for their full name and creates a new user in the database.
+        \item Once logged in, the User can switch between Customer and Technician view using a toggle.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+\subsubsection*{Use Case UC02: Technician Onboarding \& Workspace Setup}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Customer, Admin, Technician
+    \item \textbf{Description:} The process of Customer applying to create a Technician profile, getting approved by Admin, and start configuring their service workspace.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item The user is logged in and has a default Customer profile.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The Technician is fully onboarded, and their profile is visible in customer search results during their active hours.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The user applies for the Technician role by submitting required details.
+        \item The Admin reviews the technician application from their dashboard and approves it.
+        \item The user's account is updated to allow toggling to the Technician view from their default Customer view.
+        \item The Technician navigates to set up their workspace.
+        \item The Technician set their working hours and base location.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+% --- 2. Service Discovery & Booking (Matchmaking) ---
+\subsection{Service Discovery \& Booking (Matchmaking)}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{usecases/service_discovery}
+    \caption{Use Case Diagram: Service Discovery \& Booking}
+    \label{fig:uc_discovery}
+\end{figure}
+
+\subsubsection*{Use Case UC03: Search and Match Technicians}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Customer, System
+    \item \textbf{Description:} The customer searches for a specific service and system filter and ranks top Technicians near him.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item Customer is logged in with location services enabled.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The customer is presented with an optimized, localized list of available technicians.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The Customer inputs a query to search for a service.
+        \item The search bar processes user query and matches it with our predefined services and sub services using NLP-based keyword matching.
+        \item The Customer click on a service
+        \item The Customer views a list of Matched Technicians.
+        \item The System filters these technicians by a specific Geo-Radius relative to the customer's location.
+        \item The System sorts the filtered list using a rating formula (Bayesian average), to ensure the technician with many good reviews appears above those with only one or two five star ratings.
+        \item Alternative Flow: The Customer bypasses the search and tries to view technicians by clicking the aggregated services, fixed price gigs or promotional offer on dashboard.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+\subsubsection*{Use Case UC04: Booking Management}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Customer
+    \item \textbf{Description:} The process of finalizing a service appointment or canceling it.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item The customer has selected a specific technician profile.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item A booking is successfully scheduled in the system.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The Customer initiates the booking process.
+        \item The Customer selects a preferred time slot and confirms the service location.
+        \item The System creates a pending booking and notifies the technician.
+    \end{enumerate}
+    \item \textbf{Alternate Flow:}
+    \begin{itemize}
+        \item \textbf{AF1: Cancel Booking:} The Customer cancels a pending or upcoming booking before the technician arrives, and the System releases the reserved time slot.
+    \end{itemize}
+\end{itemize}
+\end{singlespace}
+
+% --- 3. Job Execution & Rescheduling ---
+\subsection{Job Execution \& Rescheduling}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{usecases/job_execution}
+    \caption{Use Case Diagram: Job Execution \& Rescheduling}
+    \label{fig:uc_execution}
+\end{figure}
+
+\subsubsection*{Use Case UC05: Live Tracking \& Phase 1 Inspection}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Customer, Technician, System
+    \item \textbf{Description:} The customer tracks the live technician arrival and the technician inspects the issue.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item An active booking is scheduled for the current time slot.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The technician is on-site and has diagnosed the core issue.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The System initiates live tracking.
+        \item The Technician's flutter app sends its coordinates to our backend every few seconds, so the Customer can see their progress on the map.
+        \item The Customer tracks the technician live on their map interface.
+        \item When the technician arrives, he performs the Phase 1 inspection of the issue for diagnosis.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+\subsubsection*{Use Case UC06: Complex Job Rescheduling \& Quoting}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Technician, Customer
+    \item \textbf{Description:} The workflow quotation of jobs and also those jobs which can not be completed in time.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item The Technician has done the phase 1 inspection.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The job is either completed or rescheduled.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The Technician generates a detailed Repair Quote which includes different sub services for the permanent fix.
+        \item The Customer reviews the detailed quote.
+        \item The Customer accepts the quote (or rejects it).
+        \item Upon acceptance, the system updates the booking total; if rejected, only the base inspection fee is billed.
+        \item Upon final completion of the job, the Customer submits a rating and review.
+    \end{enumerate}
+    \item \textbf{Alternate Flow:}
+    \begin{itemize}
+        \item \textbf{AF1:} If the job is not possible, the Technician generates a quote with a temporary patch , and a reschedule proposal. The customer accepts it or rejects it. If accepted, the System creates a new follow-up booking that references the ID of the current booking for record.
+    \end{itemize}
+\end{itemize}
+\end{singlespace}
+
+% --- 4. Financial Ledger & Wallet Management ---
+\subsection{Financial Ledger \& Wallet Management}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{usecases/financial_ledger}
+    \caption{Use Case Diagram: Financial Ledger \& Wallet Management}
+    \label{fig:uc_financial}
+\end{figure}
+
+\subsubsection*{Use Case UC07: Cash Collection \& Automated Ledger Maintenance}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Technician, System
+    \item \textbf{Description:} The process of deducting the platform commission from technician wallet once the job is completed.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item A job has been completed where the payment method was cash.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The platform commission is settled, and the technician's account status is updated based on their remaining virtual balance.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The Technician collects physical cash from the Customer.
+        \item Our backend automatically calculates the commission and subtracts it from the Technician virtual wallet.
+        \item Extension: If deducting the commission causes the technician wallet to fall below the minimum balance threshold, the system locks the technician from accepting new jobs.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+\subsubsection*{Use Case UC08: Wallet Top-Up and Withdrawal}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Technician, Payment Gateway
+    \item \textbf{Description:} The process for a technician to top up their virtual wallet via a payment gateway or request to withdraw their earned balance. Admin review and processing of withdrawal requests is covered separately under UC10 (Core Admin Operations).
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item Technician has an active account.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The technician's virtual wallet balance is successfully updated.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The Technician initiates a Top-Up to their Virtual Wallet.
+        \item The system routes the transaction to the Payment Gateway to process the payment.
+        \item The Payment Gateway confirms success, and the system updates the wallet ledger.
+        \item Alternative Flow: The Technician submits a Wallet Withdrawal Request by providing their bank or wallet details. The system creates a pending request for the Admin to review and manually process.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+% --- 5. AI Support, Disputes & Admin Operations ---
+\subsection{AI Support, Disputes \& Admin Operations}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{usecases/ai_support}
+    \caption{Use Case Diagram: AI Support, Disputes \& Admin Operations}
+    \label{fig:uc_support}
+\end{figure}
+
+\subsubsection*{Use Case UC09: Dispute Resolution \& Clawbacks}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Customer, AI Chatbot, Admin, System
+    \item \textbf{Description:} The end-to-end process of a customer raising a complaint, AI gathering evidence and the admin reviewing the complaint.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item A service has been completed and payment has been processed.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item The dispute is closed, the customer is notified, and ledger balances are adjusted if a clawback occurred.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item The Customer submits a Dispute regarding a completed service.
+        \item The AI Chatbot starts a conversation with the Customer to ask for a photo of the work and description of the problem.
+        \item The system compiles the data and creates a Dispute Ticket.
+        \item The Admin reviews the Dispute Ticket.
+        \item The Admin makes a decision to either Reject the Dispute or Approve a Refund.
+        \item Extension (If Approved): The customer is notified to provide his bank details, and the admin manually sends the refunds to Customer, and the System reverses the commission and subtracts the disputed amount from the Technician wallet.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+\subsubsection*{Use Case UC10: Core Admin Operations}
+\begin{singlespace}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Actor:} Admin
+    \item \textbf{Description:} The daily operational tasks performed by platform administrators.
+    \item \textbf{Preconditions:}
+    \begin{itemize}
+        \item Admin is logged into the administrative backend.
+    \end{itemize}
+    \item \textbf{Post Conditions:}
+    \begin{itemize}
+        \item Platform data, services, and user statuses are updated in the central database.
+    \end{itemize}
+    \item \textbf{Main Flow:}
+    \begin{enumerate}
+        \item Admin navigates to the management dashboard.
+        \item Admin can select ``Manage Promotional Campaigns'' to create or edit platform-wide discounts.
+        \item Admin can select ``Manage Services'' to add, update, or remove service categories and base prices.
+        \item Admin can select ``Manage Customers'' to review user accounts, ban users, or handle account queries.
+        \item Admin can select ``Manage Technicians'' to review performance metrics, handle lockouts.
+    \end{enumerate}
+\end{itemize}
+\end{singlespace}
+
+% ==========================================
+%           SYSTEM CONSTRAINTS
+% ==========================================
+\section{System Constraints}
+
+\subsection{Payment Gateway \& Sandbox}
+\begin{itemize}
+    \item \textbf{JazzCash Sandbox:} We are using the JazzCash Sandbox for testing because getting a live Merchant ID requires formal business registration and documents that are not available for this academic project.
+    \item \textbf{Production setup:} The backend API and webhook logic are fully implemented. For deployment, we would only need to replace the sandbox credentials with a real Merchant ID and Secret Key in the settings.
+\end{itemize}
+
+\subsection{Network \& Connectivity}
+\begin{itemize}
+    \item \textbf{Internet Requirements:} The app needs a stable 4G or Wi-Fi connection. It will not work offline because the OTP login, GPS tracking, and our Django backend need to stay synced constantly.
+    \item \textbf{Latency:} Real-time map updates depend on the network speed. In areas with weak signals, the technician's marker might jump on the customer's screen.
+\end{itemize}
+
+\subsection{Hardware \& Permissions}
+\begin{itemize}
+    \item \textbf{GPS Module:} The technician's phone must have a working GPS.
+    \item \textbf{Permissions:} The app needs access to the camera and file storage. This is required for uploading CNIC photos during registration.
+\end{itemize}
+
+\subsection{Platform Support}
+\begin{itemize}
+    \item \textbf{Android:} The Flutter app is optimized for Android 8.0 and above. It might run on older phones but Google Map SDK needs sufficient Processor and RAM to work smoothly.
+    \item \textbf{Admin Portal:} The admin dashboard is designed for desktop browsers (Chrome, Firefox, etc.). It is not mobile-friendly.
+\end{itemize}
+
+\subsection{API Limits \& Dependencies}
+\begin{itemize}
+    \item \textbf{Google Maps Quotas:} We are using the free tier of the Google Maps and Geocoding APIs. If the daily limits are hit during testing, the map and address search features will stop working until the quota resets.
+    \item \textbf{Twilio SMS Gateway:} User authentication depends on Twilio. If Twilio goes down, OTPs will not be sent, and users won't be able to log in
+\end{itemize}
+
