@@ -23,8 +23,11 @@
 
 # Output files
 *.dvi
-*.pdf
 *.ps
+
+# Ignore compiled PDF output but keep pre-rendered diagram/image PDFs
+*.pdf
+!images/**/*.pdf
 
 # Editor backup files
 *~
