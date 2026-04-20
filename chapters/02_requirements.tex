@@ -11,7 +11,7 @@
     \item When a user enters their number, the system will send a One-Time Password (OTP) via SMS.
     \item The OTP will expire after 30 seconds. Users can request a new code if the timer runs out.
     \item If the user already has an account, they will be logged in and sent to the Home Screen after the OTP is verified.
-    \item If it's a new user, the system will ask for their ``Full Name'' to create an account before moving to the Home Screen.
+    \item If it is a new user, the system will ask for their ``Full Name'' to create an account before moving to the Home Screen.
     \item Customers can apply to become technicians by submitting their CNIC number, profile photo, CNIC photos, specific skills, and their labor rate.
     \item All technician applications must be manually approved by an admin.
     \item Once approved, the technician must set their working hours, base location, and how far they want to travel (travel radius).
@@ -24,7 +24,7 @@
     \item The service catalog will be organized into main categories (e.g., Plumbing) and specific tasks (e.g., Tap Repair).
     \item Main services will include a standard inspection fee and an estimated time for the first visit.
     \item The system will support fixed prices for standard tasks, skipping the quote process for those specific jobs.
-    \item For jobs that aren't fixed-price, technicians can set their own labor rates within a range set by the admin.
+    \item For jobs that are not fixed-price, technicians can set their own labor rates within a range set by the admin.
     \item The catalog will include a ``Temporary Patch'' option with a price cap, or technicians can add it as a custom line item.
 \end{itemize}
 
@@ -160,7 +160,7 @@
 \begin{itemize}
     \item The service catalog will be managed via the admin dashboard, allowing admins to add or edit categories and promotions without requiring a new app store release.
     \item The system will maintain an audit log of all admin actions (approvals, dispute overrides, and withdrawals).
-    \item The GPS tracking service will be decoupled from the main database to ensure high-frequency updates don't slow down the booking system.
+    \item The GPS tracking service will be decoupled from the main database to ensure high-frequency updates do not slow down the booking system.
 \end{itemize}
 
 \subsection{Usability \& Accessibility}
@@ -500,6 +500,6 @@
 \subsection{API Limits \& Dependencies}
 \begin{itemize}
     \item \textbf{Google Maps Quotas:} We are using the free tier of the Google Maps and Geocoding APIs. If the daily limits are hit during testing, the map and address search features will stop working until the quota resets.
-    \item \textbf{Twilio SMS Gateway:} User authentication depends on Twilio. If Twilio goes down, OTPs will not be sent, and users won't be able to log in
+    \item \textbf{Twilio SMS Gateway:} User authentication depends on Twilio. If Twilio fails, OTPs will not be sent, and users will not be able to log in
 \end{itemize}
 

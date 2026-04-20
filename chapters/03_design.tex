@@ -1,7 +1,284 @@
 \chapter{Project Design}
+
+% ==========================================
+%        3.1 SYSTEM ARCHITECTURE
+% ==========================================
 \section{System Architecture}
-Explain the high-level architecture (e.g., Client-Server, MVC).
+
+The Karigar System is architected as a high-performance, decoupled, and scalable platform that uses modern three-tier architecture. This design prioritises the principle of Separation of Concerns. It ensures that the user interface, business logic and data layer can evolve and be maintained independently without having to look at every piece of the system.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[height=0.88\textheight, keepaspectratio]{ch3/system_architecture}
+    \caption{Unified System Architecture}
+    \label{fig:system_architecture}
+\end{figure}
+
+\subsection{Architectural Philosophy: The ``Clean'' Approach}
+
+The system is divided into two primary environments: the Flutter Client and the Django Server. They interact with one another using strictly defined JSON API Contract, which assure that the frontend and backend remain stateless and highly interoperable.
+
+\begin{itemize}
+    \item \textbf{Decoupling:} By isolating business roles in a dedicated Domain layer, the system becomes independent of external entities and frameworks.
+    \item \textbf{Testability:} The architecture allows for unit testing of business logic without invoking the UI or requiring a live database.
+    \item \textbf{Scalability:} The stateless nature of the Django backend allows for horizontal scaling to support an increasing number of concurrent technicians and customers. Concurrently the clean architecture on the client side allows it to scale its feature set indefinitely without increasing architectural debt.
+\end{itemize}
+
+\subsection{Detailed Flutter Client Architecture}
+
+The frontend environment follows a layered approach where each feature is encapsulated within its own directory containing three specific layers: Presentation, Domain, and Data. This approach allows for a unidirectional flow of data which makes the system highly predictable and easier to debug.
+
+\subsubsection{Presentation Layer}
+
+This layer is responsible for rendering the interface. It manages the immediate visual state. It is designed to be reactive, meaning the UI automatically updates whenever the underlying data changes.
+
+\begin{itemize}
+    \item \textbf{UI Widgets:} These are consumer stateful components that render data. They do not contain business logic. They watch for state changes and trigger action through a notifier.
+    \item \textbf{State Management (Riverpod Notifiers):} The system uses modern Riverpod AsyncNotifiers to handle asynchronous state. This controller manages the lifecycle of the request transitioning the UI through Loading, Data, and Error state.
+\end{itemize}
+
+\subsubsection{Domain Layer: The Business Logic ``Brain''}
+
+The Domain Layer is the most critical part of the architecture. It is written in pure Dart code, meaning it has zero dependencies on Flutter or external API.
+
+\begin{itemize}
+    \item \textbf{Entities:} These are the plain, immutable data objects that represent the core business concepts of the application.
+    \item \textbf{Use Cases:} Every specific action a user can perform is encapsulated in a dedicated Use Case class. This ``single-responsibility'' approach makes the business logic highly testable and easy to maintain.
+    \item \textbf{Repository Contracts:} This layer defines abstract interfaces that specify what data is needed. The Domain Layer does not care where the data comes from (a database or a server); it only defines the ``contract'' that other layers must follow.
+    \item \textbf{Sealed Failures:} Instead of using generic errors, the system uses Sealed classes to represent specific typed failures. The UI layer just needs a switch condition on Sealed class to show the type of error encountered.
+\end{itemize}
+
+\subsubsection{Data Layer: The Implementation Tier}
+
+The Data Layer is responsible for fulfilling the contract defined by the Domain layer; it handles the complexity of network communications and local storage.
+
+\begin{itemize}
+    \item \textbf{Data Sources:} The system differentiates between Remote Sources, which communicate with the Django API, and Local Sources, which persist data on the device using SharedPreferences.
+    \item \textbf{Data Models (DTOs) \& Mapping:} To shield the application from backend changes, the system uses Data Transfer Objects (DTOs) for JSON parsing. A Mapping process then converts these into Domain entities before they are passed back.
+    \item \textbf{The 4-Step Error Pipeline:} Every repository implementation follows a mandatory pipeline to catch low-level technical exceptions (like a SocketException) and transform them into the high-level Sealed Failures used in the Domain Layer.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.78\textheight, keepaspectratio]{ch3/error_pipeline}
+    \caption{The 4-Step Error Pipeline}
+    \label{fig:error_pipeline}
+\end{figure}
+
+\subsection{Detailed Django Backend Architecture}
+
+The server side infrastructure is built using the Django Rest Framework (DRF), which uses a domain-driven approach to ensure data integrity and high performance.
+
+\begin{itemize}
+    \item \textbf{Views \& Serializers:} This entry layer manages incoming HTTP requests, validating the API JSON contract and transforming the complex model into structured JSON for the client.
+    \item \textbf{Domain Layer (Service-Selector Pattern):} The backend logic is divided into two categories for architectural clarity:
+    \begin{itemize}
+        \item \textbf{Services (Write Operations):} These handle data mutations and complex business rules such as processing job bookings and updating wallets.
+        \item \textbf{Selectors (Read Operations):} These are optimized for high efficiency data read and complex queries such as searching for top technicians and ranking them.
+    \end{itemize}
+    \item \textbf{Data Tier:} The Django Models (ORM) provide an abstraction over the MySQL Database. We just call Python functions that use ORM under the hood for complex SQL queries.
+\end{itemize}
+
+\clearpage
+\subsection{Data Propagation and Request Lifecycle}
+
+To justify the complexity of this architecture, it is essential to trace the lifecycle of a data request through the system.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth, height=0.72\textheight, keepaspectratio]{ch3/data_propagation}
+    \caption{Data Propagation Flow from UI to Database}
+    \label{fig:data_propagation}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{User Trigger:} A technician interacts with a UI Widget to ``accept booking''.
+    \item \textbf{State Management:} The Notifier catches the event and invokes the corresponding Use Case.
+    \item \textbf{Repository Call:} The Use Case calls the Repository Contract, which is fulfilled by the Data Layer Implementation.
+    \item \textbf{Network Execution:} The Data Source executes a request to the Django Server.
+    \item \textbf{Server Persistence:} The Django API receives the request, processes the logic via a Service, and updates the MySQL Database.
+    \item \textbf{Response Mapping:} The result travels back through the layers, being mapped from JSON to an entity, updating the notifier state and the UI.
+\end{enumerate}
+
+% ==========================================
+%        3.2 BEHAVIORAL MODELING
+% ==========================================
+\section{Behavioral Modeling}
+
+While the system architecture defines the static structure of the Karigar System, Behavioral Modeling defines the dynamic process and the flow of information across the platform. This section uses the Data Flow Diagram and the Sequence Diagrams to map out the logic, the transition of data and the interaction between various system actors.
+
+\subsection{Data Flow Analysis}
+
+The Data Flow Diagrams (DFDs) define the system boundaries and the internal decomposition of processes.
+
+\noindent\textbf{Context Diagram (Level 0).} This diagram establishes the Karigar System as the central hub. It defines the interaction with external entities, including Customers, Technicians, and Admin while managing dependencies on third-party services JazzCash, Twilio and Google Maps.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{ch3/dfd_level0}
+    \caption{Context Diagram (Level 0 DFD)}
+    \label{fig:dfd_level0}
+\end{figure}
+
+\noindent\textbf{Level 1 DFD (Process Decomposition).} This provides a granular view of the five internal subsystems that drive the marketplace: Identity \& Roles (1.0), Booking and Execution (2.0), Live Telemetry (3.0), Financial Ledger (4.0) and Support \& Dispute (5.0).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{ch3/dfd_level1}
+    \caption{Level 1 DFD: Internal Process Decomposition}
+    \label{fig:dfd_level1}
+\end{figure}
+
+\subsection{Sequence Diagrams}
+
+Sequence Diagrams are utilized to model the real-time communication protocols between the mobile clients and the backend API for critical business workflows.
+
+\subsubsection{The Multi-Phase Job Lifecycle}
+
+The system implements a structured sequence that moves through Inspection, Quotation, and Approval before final repair execution and commission deduction.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{ch3/seq_full_job_flow}
+    \caption{Multi-Phase Job Execution Sequence}
+    \label{fig:seq_full_job_flow}
+\end{figure}
+
+\subsubsection{Real-Time Tracking}
+
+The technician app sends GPS coordinates to a Redis cache every 5 seconds, which then broadcasts the location to the customer's map for a seamless experience.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{ch3/seq_live_tracking}
+    \caption{Real-Time GPS Broadcasting Sequence}
+    \label{fig:seq_live_tracking}
+\end{figure}
+
+\subsubsection{Technician Top-Up}
+
+The top-up sequence shows the asynchronous webhook loop. It ensures that the Django Backend verifies the JazzCash Gateway signature before crediting the technician's virtual wallet.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{ch3/seq_topup}
+    \caption{Secure Wallet Top-Up Sequence}
+    \label{fig:seq_topup}
+\end{figure}
+
+\subsubsection{Dispute Resolution}
+
+This flow models the process of Dispute resolution via an AI Chatbot. It concludes with a manual admin review executed as an ACID Database Transaction, ensuring that refunds and penalty deductions are committed as an atomic unit.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{ch3/seq_dispute}
+    \caption{AI-Integrated Dispute and Refund Pipeline}
+    \label{fig:seq_dispute}
+\end{figure}
+
+% ==========================================
+%        3.3 DATABASE DESIGN
+% ==========================================
 \section{Database Design}
-Include your Entity-Relationship (ER) diagrams and database schemas.
+
+The Karigar System uses a normalized relational database schema. It is designed to maintain high data integrity across various modules. The architecture is optimized to support a multi-phase service marketplace.
+
+\subsection{Master Entity Relationship Diagram (ERD)}
+
+The Master ERD provides a comprehensive overview of the system's data architecture showing the relationship between identity management, service catalogs, operational booking and the financial ledgers. This diagram is highly pruned for understanding the core relationships; the detailed, per-module ERDs are presented in the subsections that follow.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{ch3/erd_master}
+    \caption{Master Entity Relationship Diagram}
+    \label{fig:erd_master}
+\end{figure}
+
+\noindent\textbf{Core Logic.} The schema has a centralized Django User entity that extends into specialized Customer and Technician profiles, which then interact through the Job Booking.
+
+\subsection{Modular Data Schemas}
+
+For clear architectural understanding the giant ERD is modularized into functional modules.
+
+\subsubsection{Identity and Role Management}
+
+This module manages the inheritance-based user model, addresses, and OTP-based authentication tokens.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ch3/erd_identity}
+    \caption{Identity and Access Schema}
+    \label{fig:erd_identity}
+\end{figure}
+
+\subsubsection{Technician Profiles and Scheduling}
+
+Handles technician-specific metadata, including professional skills, verification documentation, performance ratings, and availability calendars.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ch3/erd_technician}
+    \caption{Technician Domain Schema}
+    \label{fig:erd_technician}
+\end{figure}
+
+\subsubsection{Service Catalog and Marketing}
+
+Defines the hierarchical structure of services and sub-services, coupled with promotional codes and featured marketing logic.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ch3/erd_catalog}
+    \caption{Catalog and Promotion Schema}
+    \label{fig:erd_catalog}
+\end{figure}
+
+\subsubsection{Bookings and Field Operations}
+
+It manages the lifecycle of a job, tracking status transitions, service snapshots, and the linking of diagnostic inspections to repair tasks.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ch3/erd_bookings}
+    \caption{Operational Booking Schema}
+    \label{fig:erd_bookings}
+\end{figure}
+
+\subsubsection{Financial Ledger and Support}
+
+Provides an immutable audit trail for wallet transactions, withdrawal requests, and evidence gathering for the dispute resolution pipeline.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{ch3/erd_financial}
+    \caption{Financial and Support Schema}
+    \label{fig:erd_financial}
+\end{figure}
+
+% ==========================================
+%        3.4 USER INTERFACE DESIGN
+% ==========================================
 \section{User Interface Design}
-Showcase the wireframes or mockups of your application.
+
+The user interface (UI) of the Karigar System is designed to be simple, fast, and easy to use. Since the application is intended for both service providers (technicians) and customers in Pakistan, the design focuses on clarity and minimizing the number of steps required to complete a task.
+
+\subsection{Design Principles}
+
+The interface follows three core principles for professional and user-friendly experience.
+
+\begin{itemize}
+    \item \textbf{Simplicity:} The screens are kept clean with minimal cognitive overload. This guarantees that even users who are not very technology intelligent can navigate through the app.
+    \item \textbf{Consistency:} By using a unified design system, all buttons, icons, and text styles look the same throughout the app. This builds trust and reliability.
+    \item \textbf{Responsiveness:} The UI is designed to work smoothly on a wide variety of mobile devices, ensuring that text is readable and buttons are easy to tap even on smaller screens.
+\end{itemize}
+
+\subsection{User Experience (UX) Strategy}
+
+The system is organized around the ``Job Lifecycle'' to make the process feel natural for the user:
+
+\begin{itemize}
+    \item \textbf{Guided Navigation:} Users are guided through the two-phase booking process. Instead of overwhelming them with information, the app only shows what is necessary for the current step.
+    \item \textbf{Visual Feedback:} The app provides instant feedback for every action. For example, when a user is searching, they see loading effects to show that data is being fetched, and ``Snackbars'' pop up to confirm if a task was successful or if an error occurred.
+    \item \textbf{Safety and Trust:} Critical actions, like paying for a service or managing a wallet, are designed with clear confirmation steps to ensure financial security.
+\end{itemize}

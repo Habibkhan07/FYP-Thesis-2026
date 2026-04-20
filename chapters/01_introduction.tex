@@ -1,7 +1,151 @@
 \chapter{Introduction}
-\section{Project Overview}
-Provide a high-level overview of the software or system you are building.
+
+% ==========================================
+%        1.1 BACKGROUND OF THE STUDY
+% ==========================================
+\section{Background of the Study}
+
+Pakistan has experienced a paradigm shift in the digital landscape, moving towards the digital economy rather than mere connectivity. By 2026, with the spread of 5G technology and affordable smartphones, even the most remote populations will be able to enter the gig economy. Whereas white-collar freelance and transportation platforms are well-established, the domestic maintenance services, specifically the ``Karigar'' (craftsman) labor force, are still mostly fragmented. In cities such as Lahore, the existing system of sourcing technical labor is based on unverified local ads, which results in uneven quality and the absence of responsibility. \textbf{The Karigar System} is proposed as a central market to close this gap with a verified, data-driven infrastructure.
+
+\subsection{Socio-Economic Context of the ``Karigar''}
+
+A ``Karigar'' is a competent independent worker in Pakistani society whose primary source of income is daily wage repairs. These workers have historically operated without a digital footprint, which has limited their access to formal financial services and their capacity to establish a professional reputation. Basically, the \textbf{Karigar System} aims to convert this ``informal labor'' into a ``formal digital storefront,'' giving technicians professional control over their schedules, norms, and fees.
+
+% ==========================================
+%        1.2 MOTIVATION
+% ==========================================
+\section{Motivation}
+
+The main reason behind this study is the technological gap that still exists in the home service sector. Although consumers require the convenience of on-demand applications, technicians do not have the tools to handle digital ledgers, dynamic scheduling, or identity verification. Security is one of the most important issues for households because at present, there is no system to monitor the entry of technicians in residences in real-time. This project will use \textbf{Flutter} as the front-end and \textbf{Django} as the back-end to create a secure environment that empowers technicians and offers customers a transparent and location-sensitive service engine.
+
+% ==========================================
+%        1.3 ANALYSIS OF EXISTING PLATFORMS
+% ==========================================
+\section{Analysis of Existing Platforms and Limitations}
+
+Pakistan has already had platforms like \textbf{Mahir Company} and \textbf{Urban Company}, which have several structural and technical weaknesses:
+
+\begin{itemize}
+    \item \textbf{Managed Agency Model:} Platforms such as Mahir mainly centralize agencies, where technicians are not independent professionals and are treated as anonymous resources.
+    \item \textbf{Absence of Pricing Freedom:} Current systems tend to impose fixed prices, regardless of the expertise of the technician or the complexities of a specific repair.
+    \item \textbf{Pricing and Process Uncertainty:} The existing standard platforms fail to consider the diagnostic component of the repair, causing a great deal of financial conflict on the implementing side of the work.
+    \item \textbf{Technological Gaps in Telemetry:} Lack of a powerful, real-time GPS connection causes confusion to the customer as to when they will arrive and whether transit will be secure.
+    \item \textbf{Support Latency:} The existing support systems are using manual support and slow-response support rather than automated and context-based chatbot support.
+\end{itemize}
+
+\subsection{Comparative Analysis Table}
+
+The following table contrasts the proposed \textbf{Karigar System} with traditional methods and existing agency-led platforms in Pakistan.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparative Analysis of Service Models}
+    \label{tab:comparative_analysis}
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|X|X|X|}
+        \hline
+        \textbf{Feature} & \textbf{Traditional Methods (Manual)} & \textbf{Agency Models (e.g., Mahir)} & \textbf{Karigar System (Proposed)} \\
+        \hline
+        \textbf{Worker Autonomy} & High, but zero digital reach. & Low, workers are anonymous employees. & High, independent professional ``storefront''. \\
+        \hline
+        \textbf{Pricing Logic} & Uncontrolled, apt to bargaining. & Rigid, fixed by the company. & Dynamic, Two-Phase quoting (Diagnostic + Repair). \\
+        \hline
+        \textbf{Security \& Trust} & None; based on blind trust. & Limited; internal records only. & High; Live GPS telemetry \& verified profiles. \\
+        \hline
+        \textbf{Commission} & None. & High percentage (often 20\%+). & Optimized; managed via automated virtual ledger. \\
+        \hline
+        \textbf{Support} & None. & Manual/Slow phone support. & Automated; NLP-powered context-aware chatbot. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+% ==========================================
+%        1.4 PROBLEM STATEMENT
+% ==========================================
 \section{Problem Statement}
-What specific problem does this project solve?
+
+In Pakistan, the home maintenance sector is currently affected by an operational lack of standardization. Specifically, the market faces:
+
+\begin{itemize}
+    \item \textbf{Security Gap:} There is no verified identity system or live tracking of service providers.
+    \item \textbf{A Process Gap:} A breakdown in dealing with the two-step character of repairs (inspection vs. execution), resulting in inaccurate estimates.
+    \item \textbf{A Financial Gap:} The lack of automated ledgers and virtual wallets makes it difficult for independent workers to track earnings and platform commissions.
+\end{itemize}
+
+% ==========================================
+%        1.5 PROJECT OBJECTIVES
+% ==========================================
 \section{Project Objectives}
-List the main goals of your project.
+
+\begin{itemize}
+    \item \textbf{Smart Matchmaking:} To apply a search engine that uses similar keywords and Bayesian ranking to match users with verified professionals.
+    \item \textbf{Live Telemetry Integration:} To create a WebSocket-based GPS tracking system to monitor transit phases.
+    \item \textbf{Standardized Two-Phase Workflow:} To create a workflow between the diagnostic visit and the repair execution by using an online digital estimate.
+    \item \textbf{Automated Ledger Management:} To create a safe virtual wallet system to manage commissions and job earnings.
+    \item \textbf{NLP-Based Support:} To implement an AI chatbot to resolve automated disputes and address queries in real-time.
+\end{itemize}
+
+% ==========================================
+%        1.6 SIGNIFICANCE OF THE STUDY
+% ==========================================
+\section{Significance of the Study}
+
+The implementation of the \textbf{Karigar System} offers multi-dimensional value:
+
+\begin{itemize}
+    \item \textbf{Societal-financial Contribution:} This assists the systematization of the blue-collar jobs and fosters economic incorporation for the workers who do not have any bank account in Pakistan.
+    \item \textbf{Consumer Enablement:} It offers a protected, accountable marketplace so technicians can get ranking based on real accomplishment of tasks and authentic credentials.
+    \item \textbf{Technical Novelty:} This project explains the live telemetry application and NLP in local service marketplaces to work out for reliable solutions.
+\end{itemize}
+
+% ==========================================
+%        1.7 RESEARCH METHODOLOGY
+% ==========================================
+\section{Research Methodology}
+
+This project uses the Iterative Software Development Life Cycle (SDLC). This methodology allows continuous improvement of the complicated matchmaking and financial modules by means of unique development phases.
+
+\begin{itemize}
+    \item \textbf{Phase 1:} Essential Authentication and User Verification.
+    \item \textbf{Phase 2:} Marketplace Discovery and Booking System.
+    \item \textbf{Phase 3:} Live Telemetry and GPS Integration.
+    \item \textbf{Phase 4:} Transaction Ledger and Conflict Management.
+\end{itemize}
+
+% ==========================================
+%        1.8 SYSTEM SCOPE AND CONSTRAINTS
+% ==========================================
+\section{System Scope and Constraints}
+
+\begin{itemize}
+    \item \textbf{Included Features:} Mobile apps for Customers and Technicians, One Time Password Authentication, two-stage pricing, Real time location tracking, in-app wallet system.
+    \item \textbf{Key Dependencies:} Stable Internet Connection for Live data syncing. As this is an academic project, payment gateway is limited to Jazzcash Sandbox environment; however, the environment will be ready for production, i.e.\ in production just a real merchant id will be needed to configure in the env file.
+\end{itemize}
+
+% ==========================================
+%        1.9 CONCEPTUAL SERVICE WORKFLOW
+% ==========================================
+\section{Conceptual Service Workflow}
+
+The given-below diagram explains the ``Two-phase'' job logic and ensures billing accountability inside the Karigar System.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth, keepaspectratio]{{chapter 1 intro/workflow/Workflow}.pdf}
+    \caption{Conceptual Two-Phase Service Workflow}
+    \label{fig:service_workflow}
+\end{figure}
+
+% ==========================================
+%        1.10 THESIS ORGANIZATION
+% ==========================================
+\section{Thesis Organization}
+
+The thesis is organized as follows:
+
+\begin{itemize}
+    \item \textbf{Chapter 2 (Requirements Clarification):} Functional and non-functional requirements and use case models are discussed in detail.
+    \item \textbf{Chapter 3 (System Design):} Advanced system architecture and database structure with Entity Relationship Diagrams.
+    \item \textbf{Chapter 4 (System Implementation):} Technological procedures, algorithms and development environment.
+    \item \textbf{Chapter 5 (Conclusions and Future Work):} Assessment of project outcomes and proposed future improvements.
+\end{itemize}

@@ -1,0 +1,83 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'arial', 'background': '#ffffff', 'clusterBkg': '#fafafa', 'clusterBorder': '#e0e0e0'}}}%%
+flowchart TD
+
+    %% Subgraphs for visual grouping
+    subgraph Client ["📱 Flutter Client"]
+        direction LR
+        UI(["UI Widgets"])
+        Notifier{{"Riverpod Notifiers"}}
+
+        subgraph Domain ["Client Domain Layer"]
+            direction TB
+            UseCase{"Use Case (Logic)"}
+            Entity["Entities & Failures"]
+        end
+
+        subgraph Data ["Data Layer"]
+            direction TB
+            Repo["Repositories"]
+            DataSource[/"Remote: Dio"/]
+        end
+    end
+
+    subgraph Server ["☁️ Django Server"]
+        direction LR
+        API["Views & Serializers"]
+
+        subgraph ServerDomain ["Server Domain Layer"]
+            direction TB
+            Selector["Selectors (Read)"]
+            Service["Services (Write)"]
+        end
+
+        ORM["Django Models (ORM)"]
+        DB[("MySQL Database")]
+    end
+
+    %% Outbound Request Flow (Solid, thick lines)
+    UI =="1. Trigger"==> Notifier
+    Notifier =="2. Notification"==> UseCase
+    UseCase =="3. Instruction"==> Repo
+    Repo =="4. Execution"==> DataSource
+    DataSource =="5. HTTPS / REST"==> API
+
+    %% Backend Branching Logic
+    API =="6a. If Read"==> Selector
+    API =="6b. If Write"==> Service
+    Selector =="7. Query"==> ORM
+    Service =="7. Mutate"==> ORM
+    ORM =="8. Execute SQL"==> DB
+
+    %% Inbound Response Flow (Dashed lines)
+    DB -.-> ORM
+
+    %% CORRECTED RETURN LABELS
+    ORM -."Model Instance".-> Selector
+    ORM -."Model Instance".-> Service
+    Selector -."Model(s) / QuerySet".-> API
+    Service -."Model / Result".-> API
+
+    API -."JSON Contract".-> DataSource
+    DataSource -."Parsed Data".-> Repo
+    Repo -."Mapped Entity".-> Entity
+    Entity -.-> UseCase
+    UseCase -."Domain Result".-> Notifier
+    Notifier -."9. Resolution".-> UI
+
+    %% Node Styling matching professional architectures
+    classDef ui fill:#e3f2fd,stroke:#1e88e5,stroke-width:2px,color:#0d47a1
+    classDef state fill:#e8f5e9,stroke:#43a047,stroke-width:2px,color:#1b5e20
+    classDef domain fill:#fff8e1,stroke:#ffb300,stroke-width:2px,color:#f57f17
+    classDef data fill:#fff3e0,stroke:#fb8c00,stroke-width:2px,color:#e65100
+    classDef server fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px,color:#4a148c
+    classDef backendLogic fill:#e1bee7,stroke:#ab47bc,stroke-width:2px,color:#4a148c
+    classDef db fill:#fce4ec,stroke:#d81b60,stroke-width:2px,color:#880e4f
+
+    %% Apply classes to nodes
+    class UI ui
+    class Notifier state
+    class UseCase,Entity domain
+    class Repo,DataSource data
+    class API server
+    class Selector,Service backendLogic
+    class ORM,DB db

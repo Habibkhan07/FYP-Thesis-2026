@@ -1,0 +1,54 @@
+flowchart TD
+    %% Visual Styling
+    classDef ui fill:#e3f2fd,stroke:#1e88e5,stroke-width:2px;
+    classDef logic fill:#e8f5e9,stroke:#43a047,stroke-width:2px;
+    classDef domain fill:#fff9c4,stroke:#fbc02d,stroke-width:2px;
+    classDef data fill:#fff3e0,stroke:#fb8c00,stroke-width:2px;
+    classDef storage fill:#f3e5f5,stroke:#8e24aa,stroke-width:2px;
+    classDef bridge fill:#fafafa,stroke:#757575,stroke-width:2px,stroke-dasharray: 5 5;
+
+    subgraph Flutter ["Flutter Client"]
+        direction LR
+        UI([UI Widgets]):::ui
+        State{{Riverpod Notifiers}}:::logic
+
+        subgraph CoreDomain1 ["Domain Layer"]
+            direction TB
+            Entities[Entities & Failures]:::domain
+            Repo[Repositories]:::domain
+        end
+
+        subgraph Sources ["Data Sources"]
+            direction TB
+            Remote[Remote : Dio]:::data
+            Local[(Local : Cache)]:::storage
+        end
+
+        UI <--> State
+        State <--> CoreDomain1
+        CoreDomain1 <--> Sources
+    end
+
+    DTO((JSON API Contract)):::bridge
+
+    subgraph Django ["Django Server"]
+        direction LR
+        API([Views & Serializers]):::ui
+
+        subgraph CoreDomain2 ["Domain Layer"]
+            direction TB
+            Service{{Services : Write}}:::domain
+            Selector{{Selectors : Read}}:::domain
+        end
+
+        Models[Django Models]:::data
+        DB[(MySQL Database)]:::storage
+
+        API <--> CoreDomain2
+        CoreDomain2 <--> Models
+        Models <--> DB
+    end
+
+    %% Network Flow
+    Remote <==> |HTTPS / REST| DTO
+    DTO <==> |Parse / Serialize| API

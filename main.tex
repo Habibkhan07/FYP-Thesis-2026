@@ -1,5 +1,7 @@
 \documentclass[12pt, a4paper]{book}
 
+\pdfminorversion=7 % match PDF 1.7 assets (use-case diagrams) to silence inclusion warnings
+
 % --- ESSENTIAL PACKAGES ---
 \usepackage[utf8]{inputenc}
 \usepackage{graphicx}
@@ -20,6 +22,8 @@
 % --- RUNNING HEADERS (chapter/section + page number on every page) ---
 \usepackage{fancyhdr}
 \pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\addtolength{\topmargin}{-2.5pt}
 \fancyhf{}
 \fancyhead[LE,RO]{\thepage}
 \fancyhead[RE]{\nouppercase{\leftmark}}
@@ -34,6 +38,16 @@
 \usepackage{tabularx}
 \usepackage{float}     % for [H] strict figure placement
 \usepackage{enumitem}  % tighter, configurable lists
+\usepackage{rotating}  % for sidewaysfigure (landscape pages for ultra-wide diagrams)
+\setlist{topsep=2pt, itemsep=2pt, parsep=0pt}
+
+% Number subsubsections (3.x.y.z) and include them in the ToC so they render as proper headings
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+% Let the last line of each page sit where content ends, instead of stretching
+% glue between paragraphs/headings/floats to force a flush bottom margin.
+\raggedbottom
 
 \usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
 
